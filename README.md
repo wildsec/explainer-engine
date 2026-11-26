@@ -110,7 +110,8 @@ node engine/render.mjs ~/videos/my-topic --blur 8      # final
 ```
 
 A project can live anywhere. The renderer serves the project folder at `/` and the engine at `/engine/` and
-`/node_modules/`, so films always reference `/engine/lib.js` and `/engine/styles/<look>.css`.
+`/node_modules/` (local only, on 127.0.0.1), so films always reference `/engine/lib.js` and `/engine/styles/<look>.css`.
+Reusable parts shared by several films (an end card, a score card) can live in one folder that each film mounts (`--mount`).
 
 ### `script.json`
 
@@ -142,6 +143,8 @@ The voice is never sped up: if a video runs long, shorten the text.
 | `--look <name>` | render with another look (`terminal`) → `out/<name>-<look>.mp4` |
 | `--fps <n>` · `--name <x>` | frame rate (default 30) · output name |
 | `--frames <s,s,…>` | exact PNG frames at these seconds → `out/<name>-f<s>.png` |
+| `--workers <n>` | parallel browsers for the final render (default 6); the output is bit-identical to a serial render |
+| `--mount <name>=<dir>` | serve another folder at `/<name>/` (shared kits); or `"mounts": {"<name>": "<dir relative to the project>"}` in `script.json` |
 
 Environment: `CHROME` (Chromium path), `KOKORO_VOICE` (default `bm_george`).
 

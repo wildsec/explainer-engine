@@ -26,17 +26,30 @@ if (!times) {                                    // default: 8 moments spread ov
   times = Array.from({ length: 8 }, (_, i) => +((i + .5) * total / 8).toFixed(2));
 }
 const name = path.basename(proj);
-execFileSync('node', [path.join(here, 'render.mjs'), proj, '--frames', times.join(','), '--name', name], { stdio: ['ignore', 'ignore', 'inherit'] });
-const frames = times.map(t => {
-  const buf = readFileSync(path.join(proj, 'out', `${name}-f${t.toFixed(2)}.png`));
-  return { t, md5: createHash('md5').update(buf).digest('hex') };
+// Chromium's software rasteriser very rarely shifts antialiasing by one level in a few pixels (seen: a 29x1 px strip,
+// PSNR 90 dB). So a frame counts as matching if any of up to 3 renders is byte-identical, and new references take the
+// majority of 3 renders.
+const render = ts => {
+  execFileSync('node', [path.join(here, 'render.mjs'), proj, '--frames', ts.join(','), '--name', name], { stdio: ['ignore', 'ignore', 'inherit'] });
+  return ts.map(t => createHash('md5').update(readFileSync(path.join(proj, 'out', `${name}-f${t.toFixed(2)}.png`))).digest('hex'));
+};
+const runs = [render(times)];
+if (update) runs.push(render(times), render(times));
+const frames = times.map((t, i) => {
+  const votes = runs.map(r => r[i]);
+  const md5 = votes.sort((a, b) => votes.filter(v => v === b).length - votes.filter(v => v === a).length)[0];
+  return { t, md5 };
 });
 
 if (update) {
   writeFileSync(gfile, JSON.stringify({ browser, engine, frames }, null, 1) + '\n');
   console.log(`golden.json written: ${frames.length} frames (${browser}, engine ${engine})`);
 } else {
-  const bad = frames.filter((f, i) => f.md5 !== old.frames[i].md5);
+  let bad = frames.filter((f, i) => f.md5 !== old.frames[i].md5);
+  for (let k = 0; k < 3 && bad.length; k++) {                // re-render only the frames that differ
+    const again = render(bad.map(f => f.t));
+    bad = bad.filter((f, i) => again[i] !== old.frames[times.indexOf(f.t)].md5);
+  }
   if (old.browser !== browser) console.log(`note: browser changed: ${old.browser} -> ${browser}`);
   if (bad.length) {
     console.error(`LOOK CHANGED at t = ${bad.map(f => f.t).join(', ')} (frames in ${path.join(proj, 'out')})`);
