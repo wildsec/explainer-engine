@@ -51,6 +51,13 @@ if (opt('cover')) {                                // one PNG still at time <s> 
   await page.evaluate(t => window.seek(t), +opt('cover'));
   await page.screenshot({ path: path.join(out, name + '-cover.png'), type: 'png' });
   console.log('cover', path.join(out, name + '-cover.png'));
+} else if (opt('frames')) {                        // exact PNG frames at given times (golden-frame checks)
+  for (const t of opt('frames').split(',').map(Number)) {
+    await page.evaluate(t => window.seek(t), t);
+    const f = path.join(out, `${name}-f${t.toFixed(2)}.png`);
+    await page.screenshot({ path: f, type: 'png' });
+    console.log('frame', f);
+  }
 } else if (args.includes('--stills')) {                     // review sheet: 24 moments on one image
   const n = 24, ts = Array.from({ length: n }, (_, i) => +(from + (i + .5) * (to - from) / n).toFixed(2));
   const ff = pipeTo(['-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=270:480,tile=8x3', '-frames:v', '1', path.join(out, name + '-sheet.jpg')]);

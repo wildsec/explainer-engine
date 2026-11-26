@@ -141,6 +141,7 @@ The voice is never sped up: if a video runs long, shorten the text.
 | `--from <s> --to <s>` | render only part of the film |
 | `--look <name>` | render with another look (`terminal`) → `out/<name>-<look>.mp4` |
 | `--fps <n>` · `--name <x>` | frame rate (default 30) · output name |
+| `--frames <s,s,…>` | exact PNG frames at these seconds → `out/<name>-f<s>.png` |
 
 Environment: `CHROME` (Chromium path), `KOKORO_VOICE` (default `bm_george`).
 
@@ -177,6 +178,13 @@ window.seek = t => {
 
 The film sets `window.DURATION` and `window.READY = true` when it's ready. See `examples/last-programmers/film.js` for a full,
 commented take.
+
+### Keep the look stable
+
+Rendering is deterministic on one machine, so `node engine/golden.mjs <project>` stores the md5 of 8 exact frames in
+`<project>/golden.json` (first run or `--update`) and later proves they are still byte-identical. Run it on a few finished
+films before and after any change to the engine, Chromium or the Python packages. `setup.sh` installs exact versions
+(`package-lock.json`, `requirements.lock`) and checks the Kokoro model checksums, so narration and word timing are reproducible.
 
 ## Looks (templates)
 
@@ -231,6 +239,7 @@ engine/
   tts.py            script.json → narration.wav, timing.json, captions.srt
   lib.js            film runtime
   new.mjs           scaffold a film from a template
+  golden.mjs        golden-frame check (did the look change?)
   styles/           looks: collage.css, terminal.css
   assets/           fonts (+ OFL licences), fonts.css, logo mask
 examples/
