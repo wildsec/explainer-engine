@@ -34,7 +34,8 @@ def main(proj):
     spec = json.loads((proj / "script.json").read_text())
     out = proj / "out"; out.mkdir(exist_ok=True)
     tts = Kokoro(str(MODEL), str(VOICES))
-    audio, t, beats = [np.zeros(int(SR * LEAD), dtype=np.float32)], LEAD, []
+    lead = float(spec.get("lead", LEAD))                 # silence before the first word (default 0.5 s)
+    audio, t, beats = [np.zeros(int(SR * lead), dtype=np.float32)], lead, []
     for b in spec["beats"]:
         start, words = t, []
         sents = [s for s in re.split(r"(?<=[.!?])\s+", b["text"].strip()) if s]

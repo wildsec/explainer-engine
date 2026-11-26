@@ -128,7 +128,7 @@ A project can live anywhere. The renderer serves the project folder at `/` and t
 }
 ```
 
-Beat ids are free names. Write numbers as words where the narrator should say them ("forty-six percent").
+Optional: `"lead"` = seconds of silence before the first word (default 0.5; e.g. 0.15 for a hook that starts at once). Beat ids are free names. Write numbers as words where the narrator should say them ("forty-six percent").
 The voice is never sped up: if a video runs long, shorten the text.
 
 ### Render options
